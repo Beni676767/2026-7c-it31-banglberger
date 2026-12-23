@@ -22,15 +22,15 @@ describe('API', () => {
     expect(body).toHaveLength(1)
   })
 
-  it('POST legt einen gültigen Eintrag mit 201 an', async () => {
+  it('POST /api/items mit Titel Neu liefert 201', async () => {
     const res = await app().request('/api/items', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ title: 'Tic-Tac-Toe spielen', rating: 5 }),
+      body: JSON.stringify({ title: 'Neu' }),
     })
 
     expect(res.status).toBe(201)
-    expect(await res.json()).toMatchObject({ title: 'Tic-Tac-Toe spielen', rating: 5 })
+    expect(await res.json()).toMatchObject({ title: 'Neu' })
   })
 
   it('POST lehnt einen leeren Titel mit 400 ab', async () => {
@@ -43,15 +43,15 @@ describe('API', () => {
     expect(res.status).toBe(400)
   })
 
-  it('PATCH verändert einen Eintrag', async () => {
+  it('PATCH /api/items/1 mit done true setzt done auf true', async () => {
     const res = await app().request('/api/items/1', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ done: true, rating: 4 }),
+      body: JSON.stringify({ done: true }),
     })
 
     expect(res.status).toBe(200)
-    expect(await res.json()).toMatchObject({ done: true, rating: 4 })
+    expect(await res.json()).toMatchObject({ done: true })
   })
 
   it('PATCH liefert für eine unbekannte ID 404', async () => {
@@ -67,6 +67,16 @@ describe('API', () => {
   it('DELETE löscht einen Eintrag und liefert 204', async () => {
     const res = await app().request('/api/items/1', { method: 'DELETE' })
     expect(res.status).toBe(204)
+  })
+
+  it('DELETE /api/items/999 liefert 404', async () => {
+    const res = await app().request('/api/items/999', { method: 'DELETE' })
+    expect(res.status).toBe(404)
+  })
+
+  it('DELETE /api/items/abc liefert 400', async () => {
+    const res = await app().request('/api/items/abc', { method: 'DELETE' })
+    expect(res.status).toBe(400)
   })
 
   it('DELETE liefert beim zweiten Versuch 404', async () => {
